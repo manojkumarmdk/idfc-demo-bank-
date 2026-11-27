@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IDFC Demo Bank - QA Practice</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,Calibri,sans-serif}
+body{margin:0;background:#f1f5f9;color:#111827}
+.header{background:#0B3D91;color:white;padding:18px;text-align:center}
+.header h1{margin:0;font-size:24px}
+.header p{margin:4px 0 0;opacity:.9;font-size:13px}
+.card{max-width:480px;margin:24px auto;background:white;padding:24px;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+h2{margin:0 0 16px;color:#0B3D91}
+label{display:block;margin:12px 0 6px;font-weight:600;font-size:14px}
+input{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px}
+button{width:100%;margin-top:16px;padding:12px;background:#0B3D91;color:white;border:0;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer}
+button.secondary{background:#e2e8f0;color:#111827}
+.msg{margin-top:12px;padding:10px;border-radius:8px;font-size:14px;display:none}
+.msg.error{background:#fee2e2;color:#991b1b;display:block}
+.msg.success{background:#dcfce7;color:#166534;display:block}
+.info{background:#eff6ff;border:1px solid #bfdbfe;padding:12px;border-radius:8px;font-size:13px;margin-top:16px}
+.balance{font-size:28px;font-weight:800;color:#0B3D91;margin:8px 0}
+.row{display:flex;gap:10px}
+.row button{flex:1}
+.hidden{display:none}
+.footer{text-align:center;color:#64748b;font-size:12px;padding:16px}
+</style>
+</head>
+<body>
+<div class="header"><h1>IDFC Demo Bank</h1><p>QA Practice Site | Built by R Manoj Kumar</p></div>
+
+<!-- LOGIN -->
+<div class="card" id="loginCard">
+<h2>Login</h2>
+<label>Username</label>
+<input id="username" placeholder="Enter username">
+<label>Password</label>
+<input id="password" type="password" placeholder="Enter password">
+<button id="loginBtn" onclick="doLogin()">Login</button>
+<div id="errorMsg" class="msg error" style="display:none"></div>
+<div id="welcomeMsg" class="msg success" style="display:none"></div>
+<div class="info"><b>Demo Login:</b> Username: <b>manoj</b> | Password: <b>pass123</b> | OTP: <b>123456</b></div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="card hidden" id="dashboardCard">
+<h2>Dashboard</h2>
+<p>Welcome, <b>Manoj</b></p>
+<div class="balance" id="balance">Balance: ₹50,000</div>
+<p id="balanceMsg" class="msg" style="display:none"></p>
+<div class="row">
+<button id="balanceBtn" class="secondary" onclick="checkBalance()">Check Balance</button>
+<button id="transferBtn" onclick="showTransfer()">Fund Transfer</button>
+</div>
+</div>
+
+<!-- TRANSFER -->
+<div class="card hidden" id="transferCard">
+<h2>Fund Transfer</h2>
+<label>From Account</label>
+<input value="1234567890 - Manoj" disabled>
+<label>To Account</label>
+<input id="toAccount" placeholder="Enter To Account e.g. 9876543210">
+<label>Amount (₹)</label>
+<input id="amount" type="number" placeholder="Enter Amount">
+<label>OTP</label>
+<input id="otp" placeholder="Enter OTP - Demo: 123456">
+<button id="transferSubmitBtn" onclick="doTransfer()">Transfer</button>
+<div id="transferError" class="msg error" style="display:none"></div>
+<div id="transferSuccess" class="msg success" style="display:none"></div>
+<button class="secondary" onclick="backToDashboard()">Back to Dashboard</button>
+</div>
+
+<div class="footer">Built for Selenium Automation Demo by R Manoj Kumar | QA Engineer</div>
+
+<script>
+let balance = 50000;
+function doLogin(){
+  let u = document.getElementById('username').value.trim();
+  let p = document.getElementById('password').value.trim();
+  let err = document.getElementById('errorMsg');
+  let wel = document.getElementById('welcomeMsg');
+  err.style.display='none'; wel.style.display='none';
+  if(!u || !p){ err.textContent='Fields cannot be empty'; err.style.display='block'; return; }
+  if(u==='manoj' && p==='pass123'){
+    wel.textContent='Welcome Manoj'; wel.style.display='block';
+    setTimeout(()=>{
+      document.getElementById('loginCard').classList.add('hidden');
+      document.getElementById('dashboardCard').classList.remove('hidden');
+    }, 800);
+  } else {
+    err.textContent='Invalid username or password'; err.style.display='block';
+  }
+}
+function checkBalance(){
+  let m = document.getElementById('balanceMsg');
+  m.textContent='Your balance is ₹' + balance.toLocaleString('en-IN');
+  m.className='msg success'; m.style.display='block';
+}
+function showTransfer(){
+  document.getElementById('dashboardCard').classList.add('hidden');
+  document.getElementById('transferCard').classList.remove('hidden');
+}
+function backToDashboard(){
+  document.getElementById('transferCard').classList.add('hidden');
+  document.getElementById('dashboardCard').classList.remove('hidden');
+}
+function doTransfer(){
+  let to = document.getElementById('toAccount').value.trim();
+  let amt = document.getElementById('amount').value.trim();
+  let otp = document.getElementById('otp').value.trim();
+  let err = document.getElementById('transferError');
+  let suc = document.getElementById('transferSuccess');
+  err.style.display='none'; suc.style.display='none';
+  if(!to || !amt || !otp){ err.textContent='All fields are required'; err.style.display='block'; return; }
+  let amount = parseInt(amt);
+  if(amount <= 0){ err.textContent='Amount must be greater than 0'; err.style.display='block'; return; }
+  if(amount > balance){ err.textContent='Insufficient Balance'; err.style.display='block'; return; }
+  if(otp !== '123456'){ err.textContent='Invalid OTP'; err.style.display='block'; return; }
+  balance -= amount;
+  document.getElementById('balance').textContent='Balance: ₹' + balance.toLocaleString('en-IN');
+  suc.textContent='Transfer Successful! ₹' + amount.toLocaleString('en-IN') + ' transferred to ' + to;
+  suc.style.display='block';
+}
+</script>
+</body>
+</html>
